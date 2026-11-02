@@ -7,7 +7,9 @@
 - Admin login: bcrypt password hash + JWT in an HttpOnly cookie
 
 ## 1. Requirements
-Install Node.js 20+ and npm.
+Install Node.js 22 LTS and npm. The backend pins this runtime with
+`backend/.nvmrc` and the `engines` field in `backend/package.json`; use Node 22
+when deploying the backend to Render.
 
 ## 2. Configure the backend
 ```bash
