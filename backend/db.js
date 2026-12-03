@@ -68,14 +68,25 @@ if (!company) {
     VALUES (1,?,?,?,?,?,?,?,?)`).run(
       "Sri Sai Laxmi Builders",
       "SSL",
-      "95000 23111",
-      "95433 06600",
-      "srisailaxmi101@gmail.com",
-      'Old No.35, New No.46, "Anbhakam", First Floor, Kamarajar Street, B.V. Nagar, Chennai - 600 114.',
-      "Meenambakkam Moovarasampet Main Road, Opp. Kendriya Vidhyalaya.",
+      "73586 16066",
+      "98403 16066",
+      "srisailaxmi10@gmail.com",
+      "",
+      "Opp. DGQA Kendriya Vidyalaya.",
       "Building your dreams."
     );
 }
+
+db.prepare("UPDATE company SET phone1 = ? WHERE id = 1 AND phone1 = ?")
+  .run("73586 16066", "95000 23111");
+db.prepare("UPDATE company SET phone2 = ? WHERE id = 1 AND phone2 = ?")
+  .run("98403 16066", "95433 06600");
+db.prepare("UPDATE company SET additional_address = ? WHERE id = 1 AND additional_address = ?")
+  .run("Opp. DGQA Kendriya Vidyalaya.", "Meenambakkam Moovarasampet Main Road, Opp. Kendriya Vidhyalaya.");
+db.prepare("UPDATE company SET email = ? WHERE id = 1 AND email = ?")
+  .run("srisailaxmi10@gmail.com", "srisailaxmi101@gmail.com");
+db.prepare("UPDATE company SET address = '' WHERE id = 1 AND address = ?")
+  .run('Old No.35, New No.46, "Anbhakam", First Floor, Kamarajar Street, B.V. Nagar, Chennai - 600 114.');
 
 if (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD) {
   const existing = db.prepare("SELECT id FROM admins WHERE username = ?").get(process.env.ADMIN_USERNAME);

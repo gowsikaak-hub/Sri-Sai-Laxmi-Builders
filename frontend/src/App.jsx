@@ -30,10 +30,10 @@ const heroSlides = [
 ];
 
 const blankCompany = {
-  name: "Sri Sai Laxmi Builders", short_name: "SSL", phone1: "95000 23111",
-  phone2: "95433 06600", email: "srisailaxmi101@gmail.com",
-  address: 'Old No.35, New No.46, "Anbhakam", First Floor, Kamarajar Street, B.V. Nagar, Chennai - 600 114.',
-  additional_address: "Meenambakkam Moovarasampet Main Road, Opp. Kendriya Vidhyalaya.",
+  name: "Sri Sai Laxmi Builders", short_name: "SSL", phone1: "73586 16066",
+  phone2: "98403 16066", email: "srisailaxmi10@gmail.com",
+  address: "",
+  additional_address: "Opp. DGQA Kendriya Vidyalaya.",
   tagline: "Building your dreams."
 };
 const icons = [Home, Building2, Paintbrush, Hammer];
@@ -242,7 +242,7 @@ function PublicSite() {
         <div className="details">
           <p><Phone/> <a href={`tel:${c.phone1.replace(/\s/g,"")}`}>{c.phone1}</a> · <a href={`tel:${c.phone2.replace(/\s/g,"")}`}>{c.phone2}</a></p>
           <p><Mail/> <a href={`mailto:${c.email}`}>{c.email}</a></p>
-          <p><MapPin/> {c.address}</p>
+          {c.address && <p><MapPin/> {c.address}</p>}
           <p><MapPin/> {c.additional_address}</p>
         </div>
       </div>

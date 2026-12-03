@@ -98,10 +98,9 @@ Authenticated administrators manage orders at `/admin`. The order table is creat
 
 ## 5. Verified company details from the card
 - Sri Sai Laxmi Builders (SSL)
-- Mobile: 95000 23111, 95433 06600
-- Address: Old No.35, New No.46, "Anbhakam", First Floor, Kamarajar Street, B.V. Nagar, Chennai - 600 114.
-- Additional address printed on card: Meenambakkam Moovarasampet Main Road, Opp. Kendriya Vidhyalaya.
-- Email: srisailaxmi101@gmail.com
+- Mobile: 73586 16066, 98403 16066
+- Current location: Opp. DGQA Kendriya Vidyalaya.
+- Email: srisailaxmi10@gmail.com
 
 The visiting card does not specify services, project photos, rates, business hours, or a website URL. Those are not invented; add confirmed information through the admin dashboard.
 
