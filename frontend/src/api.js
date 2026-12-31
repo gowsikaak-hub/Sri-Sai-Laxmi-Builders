@@ -1,5 +1,7 @@
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-const API = configuredApiUrl?.replace(/\/+$/, "") || "";
+const API = configuredApiUrl
+  ? configuredApiUrl.replace(/\/+$/, "")
+  : (import.meta.env.DEV ? "http://localhost:5000/api" : "/api");
 
 export async function request(path, options = {}) {
   if (!API) {
