@@ -259,6 +259,7 @@ function PublicSite() {
     <footer>
       <a className="logo" href="#home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
       <span>© {new Date().getFullYear()} {c.name}. All rights reserved.</span>
+      <a className="admin-portal-link" href="/admin"><ShieldCheck size={14}/> Admin portal</a>
     </footer>
   </main>;
 }

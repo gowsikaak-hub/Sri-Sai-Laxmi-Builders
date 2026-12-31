@@ -371,3 +371,10 @@
     justify-content: center;
   }
 }
+
+footer .admin-portal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+}

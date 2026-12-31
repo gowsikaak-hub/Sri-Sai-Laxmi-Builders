@@ -35,7 +35,7 @@ npm install
 npm run dev
 ```
 Open the frontend URL shown by Vite (normally http://localhost:5173).
-Admin page: http://localhost:5173/admin
+Admin page: http://localhost:5173/admin (also linked from the public site's footer).
 
 ### Deploying the frontend to Vercel
 
