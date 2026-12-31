@@ -125,6 +125,7 @@ function PublicSite({ page = "home" }) {
       <a className="logo" href="/home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
       <div className="nav-actions">
         <a className="nav-home" href="/home">Home</a>
+        <a className="nav-map" href="/map">Map</a>
         <button className="menu" onClick={() => setMenu(true)} aria-label="Open navigation menu" aria-expanded={menu}>
           <span /><span /><span />
         </button>
@@ -291,6 +292,26 @@ function PublicSite({ page = "home" }) {
         {notice && <p className="notice" role="status">{notice}</p>}
       </form>
     </section>}
+    {page === "map" && <section className="map-page" id="map">
+      <div className="map-page-head">
+        <span className="eyebrow">VISIT OUR OFFICE</span>
+        <h1>Sri Sai Laxmi Builders</h1>
+        <p><MapPin size={18}/> {c.address}</p>
+        {c.additional_address && <p className="map-additional-address">{c.additional_address}</p>}
+        <a className="map-directions" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.name}, ${c.address}, ${c.additional_address || ""}`)}`} target="_blank" rel="noopener noreferrer">
+          Get directions <ArrowUpRight size={18}/>
+        </a>
+      </div>
+      <div className="map-frame-wrap">
+        <iframe
+          title="Sri Sai Laxmi Builders location"
+          src={`https://www.google.com/maps?q=${encodeURIComponent(`${c.name}, ${c.address}, ${c.additional_address || ""}`)}&output=embed`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+      </div>
+    </section>}
     {page !== "home" && <footer>
       <a className="logo" href="#home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
       <span>© {new Date().getFullYear()} {c.name}. All rights reserved.</span>
@@ -454,7 +475,7 @@ export default function App() {
 
   if (pathname === "/admin") return <Admin />;
   if (pathname === "/" || pathname === "/welcome") return <WelcomeLanding />;
-  const publicPages = ["home", "about", "services", "materials", "projects", "orders", "contact"];
+  const publicPages = ["home", "about", "services", "materials", "projects", "orders", "contact", "map"];
   const page = publicPages.includes(pathname.slice(1)) ? pathname.slice(1) : "home";
   return <PublicSite page={page} />;
 }
