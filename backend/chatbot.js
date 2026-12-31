@@ -1,3 +1,7 @@
+import {
+  Company, Service, Material, MaterialBrand, Project, ReviewSettings, Review
+} from "./models.js";
+
 const RATE_PER_SQFT = 2500;
 
 function formatINR(amount) {
@@ -12,18 +16,18 @@ function normalize(text) {
     .trim();
 }
 
-function parseSlugs(raw) {
-  if (Array.isArray(raw)) return raw;
-  try {
-    const parsed = JSON.parse(raw || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+async function getWebsiteContext() {
+  const [companyDoc, servicesRaw, materialsRaw, brandsRaw, projectsRaw, reviewSettingsDoc, reviewsRaw] = await Promise.all([
+    Company.findOne({ id: 1 }).lean(),
+    Service.find().sort({ id: 1 }).lean(),
+    Material.find().sort({ sort_order: 1, id: 1 }).lean(),
+    MaterialBrand.find().sort({ id: 1 }).lean(),
+    Project.find().sort({ id: -1 }).lean(),
+    ReviewSettings.findOne({ id: 1 }).lean(),
+    Review.find().sort({ id: -1 }).lean()
+  ]);
 
-function getWebsiteContext(db) {
-  const company = db.prepare("SELECT * FROM company WHERE id=1").get() || {
+  const company = companyDoc || {
     name: "Sri Sai Laxmi Builders",
     phone1: "",
     phone2: "",
@@ -32,20 +36,27 @@ function getWebsiteContext(db) {
     additional_address: "",
     tagline: ""
   };
-  const services = db.prepare("SELECT * FROM services ORDER BY id ASC").all().map(s => ({
-    ...s,
-    related_material_slugs: parseSlugs(s.related_material_slugs)
-  }));
-  const materialsRaw = db.prepare("SELECT * FROM materials ORDER BY sort_order ASC, id ASC").all();
-  const brandsStmt = db.prepare("SELECT * FROM material_brands WHERE material_id=? ORDER BY id ASC");
+  const brandsByMaterial = new Map();
+  for (const b of brandsRaw) {
+    if (!brandsByMaterial.has(b.material_id)) brandsByMaterial.set(b.material_id, []);
+    brandsByMaterial.get(b.material_id).push(b);
+  }
   const materials = materialsRaw.map(m => ({
     ...m,
-    brands: brandsStmt.all(m.id)
+    brands: brandsByMaterial.get(m.id) || []
   }));
-  const projects = db.prepare("SELECT * FROM projects ORDER BY id DESC").all();
-  const reviewSettings = db.prepare("SELECT * FROM review_settings WHERE id=1").get() || null;
-  const reviews = db.prepare("SELECT * FROM reviews ORDER BY id DESC").all();
-  return { company, services, materials, projects, reviewSettings, reviews };
+  const services = servicesRaw.map(s => ({
+    ...s,
+    related_material_slugs: Array.isArray(s.related_material_slugs) ? s.related_material_slugs : []
+  }));
+  return {
+    company,
+    services,
+    materials,
+    projects: projectsRaw,
+    reviewSettings: reviewSettingsDoc || null,
+    reviews: reviewsRaw
+  };
 }
 
 function contactBlock(company) {
@@ -185,8 +196,8 @@ function matchGreeting(q) {
   return null;
 }
 
-export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
-  const ctx = getWebsiteContext(db);
+export async function answerWebsiteQuestion(rawQuestion, rawHistory = []) {
+  const ctx = await getWebsiteContext();
   const c = ctx.company;
   const q = normalize(rawQuestion);
   const history = sanitizeHistory(rawHistory);
@@ -203,7 +214,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 1. Thank you / farewell
   if (/^(thanks|thank you|thank u|ok thanks|great thanks|bye|goodbye|see you)\b/.test(q)) {
     return {
       reply: `You're very welcome! Thank you for reaching out to **${c.name}**.\nIf any more questions come up while planning your project, I'm right here — or you can reach our team anytime${phones ? ` at **${phones}**` : ""}.`,
@@ -211,7 +221,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 2. Friendly small talk / greetings (including "hi how are you", "good morning", etc.)
   const greetWord = matchGreeting(q);
   const isPureGreeting = Boolean(greetWord) && q.split(" ").length <= 5;
   if (isPureGreeting || /\bhow are you\b/.test(q)) {
@@ -225,7 +234,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 3. Bare area reply when the bot just asked about square feet (e.g. "1200" or "around 1500")
   const bareNumMatch = q.match(/^(?:around|about|approx|approximately|maybe)?\s*(\d{2,6}(?:\.\d+)?)\s*$/);
   const explicitSqftMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*ft\.?|sqft|sft|square\s*feet|square\s*foot)\b/);
   const sqftValue = explicitSqftMatch
@@ -244,7 +252,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 4. Explicit Anchor check (removed from Electrical)
   if (q.includes("anchor")) {
     const elec = ctx.materials.find(m => m.slug === "electrical");
     const hasAnchor = elec?.brands.some(b => normalize(b.name).includes("anchor"));
@@ -256,7 +263,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     }
   }
 
-  // 5. Construction process / how it works / steps / stages
   if (/\b(process|steps|stages|how\s+do\s+you\s+build|how\s+it\s+works|workflow|procedure|start\s+to\s+finish|turnkey)\b/.test(q)) {
     return {
       reply: `Here is how a construction project typically flows across the services we offer at **${c.name}**:\n\n1. **Requirement Discussion & Planning** — Share your plot/space details, requirements, and preferred style with our team.\n2. **Civil Contract & Structure** — Foundation and structural work using quality materials like Cement, Steel, and Sand.\n3. **Plumbing & Electrical Work** — Concealed PVC piping, sanitary readiness, and electrical wiring/fixtures.\n4. **Doors, UPVC, WPC & Tiles** — Main Door, WPC toilet doors, UPVC windows, and floor/wall tiles.\n5. **Painting Work** — Full putty work with Asian Paints premium emulsion.\n6. **Interior Work** — Customized full interior work as per customer satisfaction.\n\n*(For exact timelines and site-specific steps, our team will walk you through the plan directly.)*\n\nWhich stage or service are you most interested in right now?`,
@@ -267,14 +273,9 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 6. Follow-up handling: user answers "yes" / "tell me more" / "more details" / "what brands?" based on context
   if (/^(yes|yeah|yep|sure|okay|ok|please|tell me more|more|more details|details|what brands|which brands|brands)\b/.test(q) && q.split(" ").length <= 4) {
-    if (mem.lastMaterial) {
-      return buildMaterialReply(mem.lastMaterial, "Sure — here's a closer look:");
-    }
-    if (mem.lastService) {
-      return buildServiceReply(mem.lastService, ctx.materials, "Of course! Here are the details:");
-    }
+    if (mem.lastMaterial) return buildMaterialReply(mem.lastMaterial, "Sure — here's a closer look:");
+    if (mem.lastService) return buildServiceReply(mem.lastService, ctx.materials, "Of course! Here are the details:");
     if (mem.lastBotAskedArea) {
       return {
         reply: `Whenever you're ready, just share your approximate built-up area (for example, *1,200 sq. ft.*) and I'll calculate an estimate using our **${formatINR(RATE_PER_SQFT)} per sq. ft.** rate.`,
@@ -283,7 +284,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     }
   }
 
-  // 7. Customer shares project type / requirement (without asking price yet)
   const reqMatch = q.match(/\b(new home|new house|villa|independent house|building|renovation|remodel|2bhk|3bhk|1bhk|duplex)\b/);
   const askingPrice = /\b(price|pricing|cost|rate|budget|charge|estimate|calculator|how much|sq\.?\s*ft|sqft|sft|square\s*feet)\b/.test(q);
   if (reqMatch && !askingPrice && !/\b(civil|paint|electr|plumb|interior|brand|material|order|contact)\b/.test(q)) {
@@ -297,7 +297,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 8. Pricing / cost questions — understand requirements first, explain ₹2,500/sq. ft. clearly without pushing orders
   if (askingPrice) {
     if (mem.mentionedProjectType) {
       return {
@@ -311,7 +310,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 9. Order / booking / quote guidance (only when customer asks)
   if (/\b(order|book|quote|quotation|how to apply|start\s+a?\s*project|hire)\b/.test(q)) {
     return {
       reply: `Whenever you're ready, you can submit your requirements on our **Orders** page — just include your name, phone number, project location, the service you need, and any size or requirement details. Our team will review it and reach out to you.\n${phones ? `\nPrefer talking directly? You can call us at **${phones}**.` : ""}`,
@@ -322,7 +320,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 10. Specific service match
   for (const svc of ctx.services) {
     const titleNorm = normalize(svc.title);
     const syns = SERVICE_SYNONYMS[svc.slug] || [];
@@ -331,7 +328,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     }
   }
 
-  // 11. Specific brand match across all materials
   const matchedBrands = [];
   for (const mat of ctx.materials) {
     for (const brand of mat.brands) {
@@ -354,7 +350,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 12. General Steel / Jindal check
   if (/\bsteel\b/.test(q) || /\bjindal\b/.test(q)) {
     const steelMats = ctx.materials.filter(m => m.slug === "steel" || m.slug === "ss-steel");
     if (steelMats.length) {
@@ -369,7 +364,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     }
   }
 
-  // 13. Specific material match
   for (const mat of ctx.materials) {
     const nameNorm = normalize(mat.name);
     const syns = MATERIAL_SYNONYMS[mat.slug] || [];
@@ -378,7 +372,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     }
   }
 
-  // 14. All services overview
   if (/\b(service|services|offer|what\s+do\s+you\s+do|help\s+with)\b/.test(q)) {
     if (!ctx.services.length) {
       return {
@@ -393,7 +386,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 15. All materials / brands overview
   if (/\b(material|materials|brand|brands|product|products|supply|supplies)\b/.test(q)) {
     if (!ctx.materials.length) {
       return {
@@ -411,7 +403,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 16. Projects
   if (/\b(project|projects|portfolio|completed|gallery|photo|photos|work\s+done|sample)\b/.test(q)) {
     if (!ctx.projects.length) {
       return {
@@ -429,7 +420,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 17. Reviews & ratings
   if (/\b(review|reviews|rating|ratings|star|stars|testimonial|feedback|google)\b/.test(q)) {
     const hasRating = ctx.reviewSettings?.google_rating !== null && ctx.reviewSettings?.google_rating !== undefined;
     const count = ctx.reviewSettings?.total_review_count ?? (ctx.reviews.length || null);
@@ -451,7 +441,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 18. Contact / location / navigation
   if (/\b(contact|phone|number|call|mobile|email|mail|address|location|office|map|where|reach|direction|directions|navigate|page|pages|menu|website)\b/.test(q)) {
     return {
       reply: `I'd be happy to help you reach us or find your way around the website!\n\n${contactBlock(c)}\n\nLet me know which page or topic you'd like to visit — **Services, Materials, Projects, About (Reviews), Map, Contact,** or **Orders**.`,
@@ -463,7 +452,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 19. About / company info
   if (/\b(about|company|who are you|sri sai laxmi|ssl|tagline)\b/.test(q)) {
     return {
       reply: `**${c.name}**${c.tagline ? ` — ${c.tagline}` : ""}\nWe work across ${ctx.services.map(s => s.title).join(", ") || "residential construction and related services"}, using well-known brands listed on our Materials page.\n\nWhat kind of project are you considering? I'd be glad to walk you through the options.`,
@@ -474,7 +462,6 @@ export function answerWebsiteQuestion(db, rawQuestion, rawHistory = []) {
     };
   }
 
-  // 20. Friendly, honest fallback connecting customer with the company
   return {
     reply: `I want to be honest — I don't have that exact information on the **${c.name}** website, so I wouldn't want to guess.\n\nOur team would be glad to help you personally:\n${contactBlock(c)}\n\nIn the meantime, feel free to ask me about our **services, materials & brands, construction process, projects,** or **cost estimation**.`,
     links: [
