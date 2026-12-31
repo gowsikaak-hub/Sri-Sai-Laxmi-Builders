@@ -44,6 +44,8 @@ function PublicSite({ page = "home" }) {
   const [orderForm, setOrderForm] = useState({ customer_name: "", phone: "", email: "", address: "", service_type: "", order_details: "", quantity: "", budget: "" });
   const [notice, setNotice] = useState("");
   const [orderNotice, setOrderNotice] = useState("");
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState("");
   const [menu, setMenu] = useState(false);
   const [lightboxProject, setLightboxProject] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -72,8 +74,13 @@ function PublicSite({ page = "home" }) {
   }, [menu]);
 
   useEffect(() => {
-    request("/public/site").then(setSite).catch(e => setNotice(e.message));
-  }, []);
+    setProjectsLoading(true);
+    setProjectsError("");
+    request("/public/site")
+      .then(data => setSite(data))
+      .catch(e => setProjectsError(e.message))
+      .finally(() => setProjectsLoading(false));
+  }, [page]);
   useEffect(() => {
     if (!lightboxProject) return;
     function closeOnEscape(e) {
@@ -227,7 +234,9 @@ function PublicSite({ page = "home" }) {
 
     {page === "projects" && <section className="section" id="projects">
       <span className="eyebrow">OUR WORK</span><h2>Projects</h2>
-      {site.projects.length ? <div className="cards">{site.projects.map(p => <article className="project-card" key={p.id}>
+      {projectsLoading ? <p className="muted" role="status">Loading projects...</p> :
+      projectsError ? <p className="error" role="alert">{projectsError}</p> :
+      site.projects.length ? <div className="cards">{site.projects.map(p => <article className="project-card" key={p.id}>
         {p.image_url && <button className="project-image-button" type="button" onClick={() => openLightbox(p)} aria-label={`Open ${p.title} image`}>
           <img src={mediaUrl(p.image_url)} alt={p.title}/><span className="image-hint">Click to enlarge</span>
         </button>}<span>{p.category}</span><h3>{p.title}</h3><p>{p.description}</p>
