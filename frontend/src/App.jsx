@@ -374,10 +374,50 @@ function Admin() {
         <div className="order-actions"><button className="outline-btn" onClick={()=>setEditingOrder({...order})}><Pencil size={15}/> Edit</button><button className="delete" onClick={()=>remove(`/admin/orders/${order.id}`)}><Trash2/></button></div>
       </li>)}</ul> : <p className="muted">No customer orders received yet.</p>}
     </section>
-    <a href="/">← View public website</a>
+    <a href="/home">← View public website</a>
   </div></main>;
 }
 
+function WelcomeLanding() {
+  function exploreHomes() {
+    window.history.pushState({}, "", "/home");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }
+
+  return (
+    <main className="welcome-page">
+      <div className="welcome-bg" aria-hidden="true" />
+      <div className="welcome-overlay" aria-hidden="true" />
+      <header className="welcome-brand">
+        <img src="/logo.png" alt="Sri Sai Laxmi Builders" />
+      </header>
+      <section className="welcome-content" aria-labelledby="welcome-title">
+        <p className="welcome-kicker">Sri Sai Laxmi Builders</p>
+        <h1 id="welcome-title">Building Dreams.<br /><em>Creating Legacies.</em></h1>
+        <p className="welcome-quote">Your Dream Home Begins With a Vision.<br />We Turn That Vision Into Reality.</p>
+        <button className="welcome-cta" type="button" onClick={exploreHomes}>
+          <span>Explore Our Homes</span>
+          <ArrowUpRight size={20} />
+        </button>
+      </section>
+      <div className="welcome-scroll" aria-hidden="true"><span /></div>
+    </main>
+  );
+}
+
 export default function App() {
-  return window.location.pathname.replace(/\/+$/, "") === "/admin" ? <Admin/> : <PublicSite/>;
+  const [pathname, setPathname] = useState(window.location.pathname.replace(/\/+$/, "") || "/");
+
+  useEffect(() => {
+    function updateRoute() {
+      setPathname(window.location.pathname.replace(/\/+$/, "") || "/");
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("popstate", updateRoute);
+    return () => window.removeEventListener("popstate", updateRoute);
+  }, []);
+
+  if (pathname === "/admin") return <Admin />;
+  if (pathname === "/" || pathname === "/welcome") return <WelcomeLanding />;
+  return <PublicSite />;
 }

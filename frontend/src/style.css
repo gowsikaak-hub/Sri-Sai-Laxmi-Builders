@@ -378,3 +378,159 @@ footer .admin-portal-link {
   gap: 6px;
   color: var(--gold);
 }
+
+.welcome-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #080907;
+  isolation: isolate;
+}
+.welcome-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: url("/hero/slide-1.jpg") center 58% / cover no-repeat;
+  transform: scale(1.02);
+  animation: welcomeKenBurns 16s ease-in-out infinite alternate;
+}
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(201,166,107,.06), transparent 28%),
+    linear-gradient(180deg, rgba(5,6,5,.64) 0%, rgba(5,6,5,.18) 42%, rgba(5,6,5,.82) 100%);
+}
+.welcome-brand {
+  position: absolute;
+  top: clamp(24px, 5vh, 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  animation: welcomeFadeDown .9s ease-out both;
+}
+.welcome-brand img {
+  width: clamp(118px, 13vw, 184px);
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,.6));
+}
+.welcome-content {
+  width: min(980px, calc(100% - 40px));
+  margin-top: 9vh;
+  text-align: center;
+  animation: welcomeFadeUp 1.1s .15s ease-out both;
+}
+.welcome-kicker {
+  margin: 0 0 20px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+.welcome-content h1 {
+  margin: 0;
+  font-family: "Cinzel", "Playfair Display", serif;
+  font-size: clamp(42px, 7vw, 94px);
+  line-height: 1;
+  letter-spacing: clamp(1px, .5vw, 7px);
+  text-transform: uppercase;
+  text-shadow: 0 6px 36px rgba(0,0,0,.75);
+}
+.welcome-content h1 em {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--gold);
+  font-family: "Playfair Display", serif;
+  font-size: .72em;
+  font-style: italic;
+  letter-spacing: 2px;
+  text-transform: none;
+}
+.welcome-quote {
+  margin: 28px auto 34px;
+  color: #f1eee5;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(16px, 1.8vw, 22px);
+  line-height: 1.65;
+  text-shadow: 0 3px 18px rgba(0,0,0,.8);
+}
+.welcome-cta {
+  min-width: 260px;
+  min-height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border: 1px solid #e2c48f;
+  background: rgba(201,166,107,.94);
+  color: #11130f;
+  padding: 14px 24px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  box-shadow: 0 16px 42px rgba(0,0,0,.38);
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.welcome-cta:hover,
+.welcome-cta:focus-visible {
+  transform: translateY(-3px);
+  background: #dfc18b;
+  box-shadow: 0 20px 48px rgba(0,0,0,.48);
+}
+.welcome-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 1px;
+  height: 54px;
+  background: rgba(255,255,255,.24);
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+.welcome-scroll span {
+  display: block;
+  width: 1px;
+  height: 18px;
+  background: var(--gold);
+  animation: welcomeScroll 2s ease-in-out infinite;
+}
+@keyframes welcomeKenBurns {
+  from { transform: scale(1.02) translate3d(0,0,0); }
+  to { transform: scale(1.08) translate3d(-1%, -.5%, 0); }
+}
+@keyframes welcomeFadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes welcomeFadeDown {
+  from { opacity: 0; transform: translate(-50%, -18px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes welcomeScroll {
+  0% { transform: translateY(-18px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(54px); opacity: 0; }
+}
+@media (max-width: 700px) {
+  .welcome-bg { background-position: 58% center; }
+  .welcome-brand { top: 22px; }
+  .welcome-brand img { width: 112px; }
+  .welcome-content { margin-top: 5vh; }
+  .welcome-kicker { letter-spacing: 3px; }
+  .welcome-content h1 { font-size: clamp(34px, 10.5vw, 58px); line-height: 1.08; }
+  .welcome-content h1 em { margin-top: 8px; }
+  .welcome-quote { margin: 22px auto 28px; font-size: 15px; }
+  .welcome-cta { min-width: min(280px, 82vw); min-height: 56px; }
+  .welcome-scroll { height: 36px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-bg, .welcome-brand, .welcome-content, .welcome-scroll span { animation: none; }
+}
