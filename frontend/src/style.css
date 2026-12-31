@@ -578,3 +578,7 @@ footer .admin-portal-link {
 @media (prefers-reduced-motion: reduce) {
   .welcome-bg, .welcome-brand, .welcome-content, .welcome-scroll span { animation: none; }
 }
+
+.public-home { height:100vh; height:100svh; overflow:hidden; }
+.public-home .nav { position:absolute; left:0; right:0; }
+.public-home .hero { height:100vh; height:100svh; min-height:100vh; min-height:100svh; }

@@ -38,7 +38,7 @@ const blankCompany = {
 };
 const icons = [Home, Building2, Paintbrush, Hammer];
 
-function PublicSite() {
+function PublicSite({ page = "home" }) {
   const [site, setSite] = useState({ company: blankCompany, services: [], projects: [] });
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [orderForm, setOrderForm] = useState({ customer_name: "", phone: "", email: "", address: "", service_type: "", order_details: "", quantity: "", budget: "" });
@@ -113,11 +113,11 @@ function PublicSite() {
   }
 
   const c = site.company || blankCompany;
-  return <main>
+  return <main className={page === "home" ? "public-home" : "public-page"}>
     <header className="nav">
-      <a className="logo" href="#home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
+      <a className="logo" href="/home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
       <div className="nav-actions">
-        <a className="nav-home" href="#home">Home</a>
+        <a className="nav-home" href="/home">Home</a>
         <button className="menu" onClick={() => setMenu(true)} aria-label="Open navigation menu" aria-expanded={menu}>
           <span /><span /><span />
         </button>
@@ -132,21 +132,21 @@ function PublicSite() {
       </div>
       <nav>
         {[
-          ["About", "about"],
-          ["Services", "services"],
-          ["Projects", "projects"],
-          ["Materials", "materials"],
-          ["Orders", "orders"],
-          ["Contact", "contact"]
-        ].map(([label, id]) => (
-          <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
+          ["About", "/about"],
+          ["Services", "/services"],
+          ["Projects", "/projects"],
+          ["Materials", "/materials"],
+          ["Orders", "/orders"],
+          ["Contact", "/contact"]
+        ].map(([label, route]) => (
+          <a key={route} href={route} onClick={() => setMenu(false)}>
             <span>{label}</span><ArrowUpRight size={18}/>
           </a>
         ))}
       </nav>
     </aside>
 
-    <section
+    {page === "home" && <section
       className="hero"
       id="home"
       onMouseEnter={() => setIsHeroPaused(true)}
@@ -197,44 +197,44 @@ function PublicSite() {
           </p>
 
           <div className="hero-cta-group">
-            <a className="explore-btn" href="#projects">
+            <a className="explore-btn" href="/projects">
               <span>Explore Projects</span>
               <div className="explore-btn-circle">
                 <ArrowUpRight size={18} />
               </div>
             </a>
-            <a className="discuss-btn" href="#orders">
+            <a className="discuss-btn" href="/orders">
               <span>Place Order / Get Quote</span>
             </a>
           </div>
         </div>
       </div>
-    </section>
+    </section>}
 
-    <section className="intro section" id="about">
+    {page === "about" && <section className="intro section" id="about">
       <div><span className="eyebrow">WELCOME TO SSL</span><h2>Built on care.<br/><em>Made to last.</em></h2></div>
       <p>Thank you for considering Sri Sai Laxmi Builders. Get in touch with us to discuss your requirements and learn how we can help with your project.</p>
-    </section>
+    </section>}
 
-    <section className="section dark" id="services">
+    {(page === "services" || page === "materials") && <section className="section dark" id={page === "materials" ? "materials" : "services"}>
       <span className="eyebrow">WHAT WE OFFER</span><h2>Services</h2>
       <span className="section-anchor" id="materials" aria-hidden="true" />
       {site.services.length ? <div className="cards">{site.services.map((s,i) => {
         const Icon = icons[i % icons.length];
         return <article className="service-card" key={s.id}><Icon/><h3>{s.title}</h3><p>{s.description}</p></article>;
       })}</div> : <p className="muted">Service information will be added by the company.</p>}
-    </section>
+    </section>}
 
-    <section className="section" id="projects">
+    {page === "projects" && <section className="section" id="projects">
       <span className="eyebrow">OUR WORK</span><h2>Projects</h2>
       {site.projects.length ? <div className="cards">{site.projects.map(p => <article className="project-card" key={p.id}>
         {p.image_url && <button className="project-image-button" type="button" onClick={() => openLightbox(p)} aria-label={`Open ${p.title} image`}>
           <img src={mediaUrl(p.image_url)} alt={p.title}/><span className="image-hint">Click to enlarge</span>
         </button>}<span>{p.category}</span><h3>{p.title}</h3><p>{p.description}</p>
       </article>)}</div> : <p className="muted">Project details and photographs will appear here when added by the company.</p>}
-    </section>
+    </section>}
 
-    {lightboxProject && <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${lightboxProject.title} project image`} onMouseDown={e => {
+    {page === "projects" && lightboxProject && <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${lightboxProject.title} project image`} onMouseDown={e => {
       if (e.target === e.currentTarget) closeLightbox();
     }}>
       <div className="lightbox-toolbar">
@@ -251,7 +251,7 @@ function PublicSite() {
       </div>
     </div>}
 
-    <section className="section order-section" id="orders">
+    {page === "orders" && <section className="section order-section" id="orders">
       <div><span className="eyebrow">START YOUR PROJECT</span><h2>Place an<br/><em>order request.</em></h2>
         <p>Share your requirements and our team will review them and get back to you with the next steps.</p>
       </div>
@@ -272,9 +272,9 @@ function PublicSite() {
         <button className="gold-btn"><ClipboardList size={17}/> Submit order request</button>
         {orderNotice && <p className="notice" role="status">{orderNotice}</p>}
       </form>
-    </section>
+    </section>}
 
-    <section className="section dark contact" id="contact">
+    {page === "contact" && <section className="section dark contact" id="contact">
       <div><span className="eyebrow">CONTACT SRI SAI LAXMI BUILDERS</span><h2>Let's discuss<br/><em>your requirements.</em></h2>
         <div className="details">
           <p><Phone/> <a href={`tel:${c.phone1.replace(/\s/g,"")}`}>{c.phone1}</a> · <a href={`tel:${c.phone2.replace(/\s/g,"")}`}>{c.phone2}</a></p>
@@ -292,12 +292,12 @@ function PublicSite() {
         <button className="gold-btn">Submit enquiry <ArrowUpRight size={17}/></button>
         {notice && <p className="notice" role="status">{notice}</p>}
       </form>
-    </section>
-    <footer>
+    </section>}
+    {page !== "home" && <footer>
       <a className="logo" href="#home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
       <span>© {new Date().getFullYear()} {c.name}. All rights reserved.</span>
       <a className="admin-portal-link" href="/admin"><ShieldCheck size={14}/> Admin portal</a>
-    </footer>
+    </footer>}
   </main>;
 }
 
@@ -456,5 +456,7 @@ export default function App() {
 
   if (pathname === "/admin") return <Admin />;
   if (pathname === "/" || pathname === "/welcome") return <WelcomeLanding />;
-  return <PublicSite />;
+  const publicPages = ["home", "about", "services", "materials", "projects", "orders", "contact"];
+  const page = publicPages.includes(pathname.slice(1)) ? pathname.slice(1) : "home";
+  return <PublicSite page={page} />;
 }
