@@ -59,6 +59,19 @@ function PublicSite() {
   }, [isHeroPaused]);
 
   useEffect(() => {
+    if (!menu) return;
+    function closeMenu(event) {
+      if (event.key === "Escape") setMenu(false);
+    }
+    document.addEventListener("keydown", closeMenu);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeMenu);
+      document.body.style.overflow = "";
+    };
+  }, [menu]);
+
+  useEffect(() => {
     request("/public/site").then(setSite).catch(e => setNotice(e.message));
   }, []);
   useEffect(() => {
@@ -103,12 +116,35 @@ function PublicSite() {
   return <main>
     <header className="nav">
       <a className="logo" href="#home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
-      <button className="menu" onClick={() => setMenu(!menu)} aria-label="Toggle menu">{menu ? <X/> : <Menu/>}</button>
-      <nav className={menu ? "open" : ""}>
-        {["Home","About","Services","Projects","Orders","Contact"].map(x => <a key={x} href={`#${x.toLowerCase()}`} onClick={() => setMenu(false)}>{x}</a>)}
-        <a className="nav-cta" href="#contact">Get in touch <ArrowUpRight size={16}/></a>
-      </nav>
+      <div className="nav-actions">
+        <a className="nav-home" href="#home">Home</a>
+        <button className="menu" onClick={() => setMenu(true)} aria-label="Open navigation menu" aria-expanded={menu}>
+          <span /><span /><span />
+        </button>
+      </div>
     </header>
+
+    {menu && <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenu(false)} />}
+    <aside className={`nav-panel ${menu ? "open" : ""}`} aria-hidden={!menu}>
+      <div className="nav-panel-head">
+        <span>Navigation</span>
+        <button type="button" onClick={() => setMenu(false)} aria-label="Close navigation menu"><X /></button>
+      </div>
+      <nav>
+        {[
+          ["About", "about"],
+          ["Services", "services"],
+          ["Projects", "projects"],
+          ["Materials", "materials"],
+          ["Orders", "orders"],
+          ["Contact", "contact"]
+        ].map(([label, id]) => (
+          <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
+            <span>{label}</span><ArrowUpRight size={18}/>
+          </a>
+        ))}
+      </nav>
+    </aside>
 
     <section
       className="hero"
@@ -182,6 +218,7 @@ function PublicSite() {
 
     <section className="section dark" id="services">
       <span className="eyebrow">WHAT WE OFFER</span><h2>Services</h2>
+      <span className="section-anchor" id="materials" aria-hidden="true" />
       {site.services.length ? <div className="cards">{site.services.map((s,i) => {
         const Icon = icons[i % icons.length];
         return <article className="service-card" key={s.id}><Icon/><h3>{s.title}</h3><p>{s.description}</p></article>;
