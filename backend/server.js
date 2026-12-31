@@ -15,6 +15,7 @@ import { requireAdmin } from "./auth.js";
 
 dotenv.config();
 const app = express();
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
 const allowedOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
@@ -41,7 +42,16 @@ app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 app.use("/uploads", express.static(uploadsDir, { dotfiles: "deny", index: false }));
 
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  handler: (_req, res) => res.status(429).json({
+    error: "Too many login attempts. Please wait 15 minutes and try again."
+  })
+});
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
