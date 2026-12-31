@@ -204,12 +204,6 @@ function PublicSite({ page = "home" }) {
           </p>
 
           <div className="hero-cta-group">
-            <a className="explore-btn" href="/projects">
-              <span>Explore Projects</span>
-              <div className="explore-btn-circle">
-                <ArrowUpRight size={18} />
-              </div>
-            </a>
             <a className="discuss-btn" href="/orders">
               <span>Place Order / Get Quote</span>
             </a>
