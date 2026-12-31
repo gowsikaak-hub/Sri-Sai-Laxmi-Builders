@@ -71,10 +71,21 @@ if (!company) {
       "73586 16066",
       "98403 16066",
       "srisailaxmi10@gmail.com",
-      "",
       "Opp. DGQA Kendriya Vidyalaya.",
+      "",
       "Building your dreams."
     );
+}
+
+const existingCompany = db.prepare("SELECT phone1,phone2,email,address FROM company WHERE id=1").get();
+if (
+  existingCompany &&
+  existingCompany.phone1 === "95000 23111" &&
+  existingCompany.phone2 === "95433 06600" &&
+  existingCompany.email === "srisailaxmi101@gmail.com"
+) {
+  db.prepare("UPDATE company SET phone1=?, phone2=?, email=?, address=?, additional_address='' WHERE id=1")
+    .run("73586 16066", "98403 16066", "srisailaxmi10@gmail.com", "Opp. DGQA Kendriya Vidyalaya.");
 }
 
 db.prepare("UPDATE company SET phone1 = ? WHERE id = 1 AND phone1 = ?")

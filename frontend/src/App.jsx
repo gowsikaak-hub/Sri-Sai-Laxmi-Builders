@@ -278,8 +278,8 @@ function PublicSite({ page = "home" }) {
         <div className="details">
           <p><Phone/> <a href={`tel:${c.phone1.replace(/\s/g,"")}`}>{c.phone1}</a> · <a href={`tel:${c.phone2.replace(/\s/g,"")}`}>{c.phone2}</a></p>
           <p><Mail/> <a href={`mailto:${c.email}`}>{c.email}</a></p>
-          {c.address && <p><MapPin/> {c.address}</p>}
-          <p><MapPin/> {c.additional_address}</p>
+          {c.address && <p><MapPin/> <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.address} ${c.additional_address || ""}`)}`} target="_blank" rel="noopener noreferrer">{c.address}</a></p>}
+          {c.additional_address && <p><MapPin/> <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.additional_address)}`} target="_blank" rel="noopener noreferrer">{c.additional_address}</a></p>}
         </div>
       </div>
       <form className="contact-form" onSubmit={submit}>
@@ -330,6 +330,7 @@ function Admin() {
   const [enquiries, setEnquiries] = useState([]);
   const [orders, setOrders] = useState([]);
   const [editingOrder, setEditingOrder] = useState(null);
+  const [contact, setContact] = useState(null);
   const [service, setService] = useState({title:"",description:""});
   const [project, setProject] = useState({title:"",category:"",description:"",image_url:"",image:null});
 
@@ -337,7 +338,9 @@ function Admin() {
     const [site, enq, orderList] = await Promise.all([
       request("/public/site"), request("/admin/enquiries"), request("/admin/orders")
     ]);
-    setServices(site.services); setProjects(site.projects); setEnquiries(enq); setOrders(orderList); setLogged(true);
+    setServices(site.services); setProjects(site.projects); setEnquiries(enq); setOrders(orderList);
+    if (site.company) setContact({ ...site.company });
+    setLogged(true);
   }
   useEffect(() => { request("/admin/me").then(load).catch(()=>{}); }, []);
 
@@ -366,6 +369,14 @@ function Admin() {
     catch(e) { setError(e.message); }
   }
   async function remove(path) { try { await request(path,{method:"DELETE"}); await load(); } catch(e) { setError(e.message); } }
+  async function saveContact(e) {
+    e.preventDefault();
+    try {
+      await request("/admin/company", { method: "PUT", body: JSON.stringify(contact) });
+      setError("");
+      await load();
+    } catch(e) { setError(e.message); }
+  }
   async function saveOrder(e) {
     e.preventDefault();
     try { await request(`/admin/orders/${editingOrder.id}`, { method: "PUT", body: JSON.stringify(editingOrder) }); setEditingOrder(null); await load(); }
@@ -385,6 +396,15 @@ function Admin() {
   return <main className="admin-page"><div className="dashboard">
     <header className="admin-head"><div><span className="eyebrow">SSL WEBSITE CONTROL</span><h1>Admin dashboard</h1></div><button className="outline-btn" onClick={logout}><LogOut size={16}/> Logout</button></header>
     {error && <p className="error">{error}</p>}
+    {contact && <section className="admin-panel"><h2>Contact Information</h2><form onSubmit={saveContact} className="admin-form contact-info-form">
+      <div className="form-grid">
+        <input required type="tel" placeholder="Phone Number 1" value={contact.phone1} onChange={e=>setContact({...contact,phone1:e.target.value})}/>
+        <input required type="tel" placeholder="Phone Number 2" value={contact.phone2} onChange={e=>setContact({...contact,phone2:e.target.value})}/>
+      </div>
+      <input required type="email" placeholder="Email Address" value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/>
+      <textarea required placeholder="Office Address" value={contact.address} onChange={e=>setContact({...contact,address:e.target.value})}/>
+      <button className="gold-btn">Save & Update Contact Information</button>
+    </form></section>}
     <section className="admin-panel"><h2>Add service</h2><form onSubmit={addService} className="admin-form">
       <input required placeholder="Service title" value={service.title} onChange={e=>setService({...service,title:e.target.value})}/>
       <textarea required placeholder="Description" value={service.description} onChange={e=>setService({...service,description:e.target.value})}/>
