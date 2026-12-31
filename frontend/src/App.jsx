@@ -144,7 +144,7 @@ function PublicSite() {
           <div className="hero-badge">
             <span className="badge-pulse"></span>
             <Sparkles size={14} className="gold-icon" />
-            <span>CHENNAI’S PREMIER BUILDERS & DEVELOPERS</span>
+            <span>CHENNAI’S PREMIUM BUILDERS & DEVELOPERS</span>
           </div>
 
           <h1 className="hero-title">
