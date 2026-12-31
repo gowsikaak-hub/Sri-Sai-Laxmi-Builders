@@ -203,11 +203,6 @@ function PublicSite({ page = "home" }) {
             From modern multi-storey residential elevations to custom structural builds, we deliver architectural elegance and turnkey excellence with unmatched dedication and enduring quality.
           </p>
 
-          <div className="hero-cta-group">
-            <a className="discuss-btn" href="/orders">
-              <span>Place Order / Get Quote</span>
-            </a>
-          </div>
         </div>
       </div>
     </section>}
