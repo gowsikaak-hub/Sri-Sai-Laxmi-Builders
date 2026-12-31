@@ -52,10 +52,11 @@ const loginLimiter = rateLimit({
     error: "Too many login attempts. Please wait 15 minutes and try again."
   })
 });
+const cookieIsSecure = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  secure: cookieIsSecure,
+  sameSite: cookieIsSecure ? "none" : "lax",
   maxAge: 8 * 60 * 60 * 1000
 };
 const imageExtensions = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
@@ -158,8 +159,8 @@ app.post("/api/admin/login", loginLimiter, (req, res) => {
 app.post("/api/admin/logout", (_req, res) => {
   res.clearCookie("admin_token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+    secure: cookieIsSecure,
+    sameSite: cookieIsSecure ? "none" : "lax"
   });
   res.json({ message: "Logged out." });
 });
