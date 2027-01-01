@@ -2,7 +2,7 @@ import {
   Company, Service, Material, MaterialBrand, Project, ReviewSettings, Review
 } from "./models.js";
 
-const RATE_PER_SQFT = 2500;
+const DEFAULT_RATE_PER_SQFT = 2600;
 
 function formatINR(amount) {
   return `₹${Number(amount).toLocaleString("en-IN")}`;
@@ -199,6 +199,7 @@ function matchGreeting(q) {
 export async function answerWebsiteQuestion(rawQuestion, rawHistory = []) {
   const ctx = await getWebsiteContext();
   const c = ctx.company;
+  const RATE_PER_SQFT = Number(c.rate_per_sqft) > 0 ? Number(c.rate_per_sqft) : DEFAULT_RATE_PER_SQFT;
   const q = normalize(rawQuestion);
   const history = sanitizeHistory(rawHistory);
   const mem = extractContext(history, ctx);

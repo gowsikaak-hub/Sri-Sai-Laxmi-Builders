@@ -44,7 +44,8 @@ const companySchema = new mongoose.Schema({
   email: { type: String, required: true },
   address: { type: String, required: true },
   additional_address: { type: String, default: "" },
-  tagline: { type: String, required: true }
+  tagline: { type: String, required: true },
+  rate_per_sqft: { type: Number, default: 2600 }
 }, { ...cleanOpts, collection: "company" });
 
 const serviceSchema = new mongoose.Schema({

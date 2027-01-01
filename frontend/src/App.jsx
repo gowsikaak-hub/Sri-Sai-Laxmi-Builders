@@ -41,7 +41,8 @@ const blankCompany = {
   phone2: "", email: "",
   address: "",
   additional_address: "",
-  tagline: "Building your dreams."
+  tagline: "Building your dreams.",
+  rate_per_sqft: 2600
 };
 const icons = [Home, Building2, Paintbrush, Hammer];
 
@@ -49,10 +50,6 @@ function PublicSite({ page = "home", materialSlug = "", serviceSlug = "", onNavi
   const [site, setSite] = useState({ company: blankCompany, services: [], projects: [] });
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [sqFt, setSqFt] = useState("");
-  const RATE_PER_SQFT = 2500;
-  const parsedSqFt = Number(sqFt);
-  const hasValidSqFt = sqFt.trim() !== "" && Number.isFinite(parsedSqFt) && parsedSqFt > 0;
-  const estimatedTotal = hasValidSqFt ? parsedSqFt * RATE_PER_SQFT : 0;
   const [orderForm, setOrderForm] = useState({ customer_name: "", phone: "", email: "", address: "", service_type: "", order_details: "", quantity: "", budget: "" });
   const [notice, setNotice] = useState("");
   const [orderNotice, setOrderNotice] = useState("");
@@ -132,6 +129,10 @@ function PublicSite({ page = "home", materialSlug = "", serviceSlug = "", onNavi
   }
 
   const c = site.company || blankCompany;
+  const ratePerSqFt = Number(c.rate_per_sqft) > 0 ? Number(c.rate_per_sqft) : 2600;
+  const parsedSqFt = Number(sqFt);
+  const hasValidSqFt = sqFt.trim() !== "" && Number.isFinite(parsedSqFt) && parsedSqFt > 0;
+  const estimatedTotal = hasValidSqFt ? parsedSqFt * ratePerSqFt : 0;
   return <main className={page === "home" ? "public-home" : "public-page"}>
     <header className="nav">
       <a className="logo" href="/home"><img src="/logo.png" alt="Sri Sai Laxmi Builders Logo" className="logo-img" /><span>{c.name}<small>BUILDERS</small></span></a>
@@ -315,7 +316,7 @@ function PublicSite({ page = "home", materialSlug = "", serviceSlug = "", onNavi
         <div className="sqft-summary">
           <div className="sqft-row">
             <span>Rate</span>
-            <strong>₹2,500 / sq. ft.</strong>
+            <strong>₹{ratePerSqFt.toLocaleString("en-IN")} / sq. ft.</strong>
           </div>
           <div className="sqft-row sqft-total" aria-live="polite">
             <span>Estimated Total</span>
@@ -385,6 +386,7 @@ function Admin() {
   const [orders, setOrders] = useState([]);
   const [editingOrder, setEditingOrder] = useState(null);
   const [contact, setContact] = useState(null);
+  const [rateInput, setRateInput] = useState("2600");
   const [service, setService] = useState({ title: "", image: null, related_material_slugs: [] });
   const [editingService, setEditingService] = useState(null);
   const [servicePreviewUrl, setServicePreviewUrl] = useState("");
@@ -462,7 +464,10 @@ function Admin() {
     setProjects(site.projects || []);
     setEnquiries(enq || []);
     setOrders(orderList || []);
-    if (site.company) setContact({ ...blankCompany, ...site.company });
+    if (site.company) {
+      setContact({ ...blankCompany, ...site.company });
+      setRateInput(String(Number(site.company.rate_per_sqft) > 0 ? site.company.rate_per_sqft : 2600));
+    }
     setLogged(true);
   }
 
@@ -590,6 +595,23 @@ function Admin() {
       if (editingOrder && path === `/admin/orders/${editingOrder.id}`) setEditingOrder(null);
       await load();
       showNotice(`${label.charAt(0).toUpperCase()}${label.slice(1)} deleted.`);
+    } catch (err) {
+      handleActionError(err);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveRate(e) {
+    e.preventDefault();
+    setBusy("rate");
+    try {
+      const res = await request("/admin/rate", {
+        method: "PUT",
+        body: JSON.stringify({ rate_per_sqft: Number(rateInput) })
+      });
+      await load();
+      showNotice(res.message || "Construction rate updated.");
     } catch (err) {
       handleActionError(err);
     } finally {
@@ -760,6 +782,37 @@ function Admin() {
           <ReviewsAdmin onError={handleActionError} onSuccess={showNotice} />
         ) : (
         <>
+        {contact && (
+          <section className="admin-panel">
+            <h2>Construction Rate (per sq. ft.)</h2>
+            <p className="muted admin-helper-note">
+              This rate is used automatically by the Contact page cost calculator and the AI chatbot.
+            </p>
+            <form onSubmit={saveRate} className="admin-form">
+              <div className="form-grid">
+                <label className="admin-field">
+                  <span>Rate per sq. ft. (₹)</span>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    step="any"
+                    placeholder="e.g. 2600"
+                    value={rateInput}
+                    onChange={e => setRateInput(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="admin-form-actions">
+                <button className="gold-btn" disabled={busy === "rate"}>
+                  {busy === "rate" ? "Saving…" : "Save Rate"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
         {contact && (
           <section className="admin-panel">
             <h2>Company &amp; Contact Information</h2>

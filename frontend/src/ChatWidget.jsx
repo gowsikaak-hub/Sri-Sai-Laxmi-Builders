@@ -13,7 +13,7 @@ const QUICK_QUESTIONS = [
 const WELCOME_MESSAGE = {
   id: "welcome",
   role: "bot",
-  text: "Hello! Welcome to **Sri Sai Laxmi Builders**.\nI'm here to help you explore our services, materials, brands, construction process, projects, and contact details.\n\nWhat kind of project are you planning?",
+  text: "Hello! Welcome to **Sri Sai Laxmi Builders**.\nI'm here to help you explore our services, materials, brands, construction process, projects, pricing, and contact details.\n\nWhat kind of project are you planning?",
   links: [
     { label: "Services", href: "/services" },
     { label: "Materials", href: "/materials" }

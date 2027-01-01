@@ -105,8 +105,14 @@ export async function seedMongoDefaults() {
       email: "srisailaxmi10@gmail.com",
       address: "Opp. DGQA Kendriya Vidyalaya.",
       additional_address: "",
-      tagline: "Building your dreams."
+      tagline: "Building your dreams.",
+      rate_per_sqft: 2600
     });
+  } else {
+    await Company.updateOne(
+      { id: 1, $or: [{ rate_per_sqft: { $exists: false } }, { rate_per_sqft: null }] },
+      { $set: { rate_per_sqft: 2600 } }
+    );
   }
 
   const rsExists = await ReviewSettings.findOne({ id: 1 });

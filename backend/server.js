@@ -398,8 +398,26 @@ app.put("/api/admin/company", requireAdmin, wrap(async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned.email)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
   }
+  if (body.rate_per_sqft !== undefined && body.rate_per_sqft !== null && String(body.rate_per_sqft).trim() !== "") {
+    const parsedRate = Number(body.rate_per_sqft);
+    if (!Number.isFinite(parsedRate) || parsedRate < 1 || parsedRate > 1000000) {
+      return res.status(400).json({ error: "Rate per sq. ft. must be between 1 and 1,000,000." });
+    }
+    cleaned.rate_per_sqft = Math.round(parsedRate * 100) / 100;
+  }
   await Company.updateOne({ id: 1 }, { $set: { id: 1, ...cleaned } }, { upsert: true });
   res.json({ message: "Company details updated." });
+}));
+
+app.put("/api/admin/rate", requireAdmin, wrap(async (req, res) => {
+  const parsedRate = Number(req.body?.rate_per_sqft);
+  if (!Number.isFinite(parsedRate) || parsedRate < 1 || parsedRate > 1000000) {
+    return res.status(400).json({ error: "Rate per sq. ft. must be a valid amount between ₹1 and ₹10,00,000." });
+  }
+  const cleanRate = Math.round(parsedRate * 100) / 100;
+  await Company.updateOne({ id: 1 }, { $set: { rate_per_sqft: cleanRate } }, { upsert: true });
+  const company = await Company.findOne({ id: 1 }).select("-_id").lean();
+  res.json({ message: `Construction rate updated to ₹${cleanRate.toLocaleString("en-IN")} per sq. ft.`, rate_per_sqft: cleanRate, company });
 }));
 
 app.post("/api/admin/services", requireAdmin, upload.single("image"), wrap(async (req, res) => {
